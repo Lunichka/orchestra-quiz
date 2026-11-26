@@ -380,6 +380,36 @@
     font: 500 11px/1.35 var(--f-book)
   }
 
+  /* рисованная стрелка */
+  .o-arrow {
+    flex: none;
+    display: inline-block;
+    width: 2em;
+    height: .55em;
+    margin-left: .5em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle
+  }
+
+  .o-arrow path {
+    vector-effect: non-scaling-stroke
+  }
+
+  .o-arrow.left {
+    margin: 0 .5em 0 0;
+    transform: scaleX(-1)
+  }
+
+  .o-arrow.out {
+    width: 1.4em;
+    transform: rotate(-38deg) translate(.05em, .1em)
+  }
+
   .btn {
     position: relative;
     display: inline-block;
@@ -722,7 +752,7 @@
   }
 
   .ans input:checked+.card .tag::after {
-    content: " ✓ ВЫБРАНО"
+    content: " — ВЫБРАНО"
   }
 
   .q-foot {
@@ -2843,6 +2873,13 @@
   } else {
     (function () {
       const h = React.createElement;
+
+      /* Рисованная стрелка — фирменный элемент Оркестра */
+      const ARROW_D = 'M6 96 C230 94 520 95 816 96 M840 101 C806 72 752 38 712 9 C694 -3 696 22 724 42 C760 66 796 84 838 100 M842 104 C780 132 716 166 656 210';
+      function HandArrow(p) {
+        return h('svg', { className: 'o-arrow ' + ((p && p.dir) || 'right'), viewBox: '0 0 850 215', 'aria-hidden': 'true', focusable: 'false' },
+          h('path', { d: ARROW_D }));
+      }
       const G = '#1D3028', C = '#EC635D', M = '#F4BE68', K = '#EFE8E1';
       const SW = 5;
 
@@ -3889,7 +3926,7 @@
             className: 'btn small', href: l.url, target: '_blank', rel: 'noopener noreferrer',
             'aria-label': p.label + ': ' + p.work.title + ', ' + p.work.composer + ' (откроется в новой вкладке)'
           },
-            h('span', { className: 'face' }, p.label, ' ↗')),
+            h('span', { className: 'face' }, p.label, h(HandArrow, { dir: 'out' }))),
           h('span', { className: 'mc-src' }, l.platform + (l.recording ? ' · ' + l.recording : '')));
       }
 
@@ -3950,8 +3987,8 @@
                 : h('p', { className: 'mc-empty' }, 'После ответа здесь появится музыкальная пауза.'))
           ),
           h('div', { className: 'q-foot' },
-            h('button', { className: 'btn ghost small', onClick: p.onBack }, h('span', { className: 'face' }, p.qi === 0 ? '← В начало' : '← Назад')),
-            h('button', { className: 'btn', disabled: p.sel === null, onClick: p.onNext }, h('span', { className: 'face', style: { fontSize: 'clamp(16px,1.6vw,24px)' } }, last ? 'Узнать результат' : 'Дальше →'))
+            h('button', { className: 'btn ghost small', onClick: p.onBack }, h('span', { className: 'face' }, h(HandArrow, { dir: 'left' }), p.qi === 0 ? 'В начало' : 'Назад')),
+            h('button', { className: 'btn', disabled: p.sel === null, onClick: p.onNext }, h('span', { className: 'face', style: { fontSize: 'clamp(16px,1.6vw,24px)' } }, last ? 'Узнать результат' : 'Дальше', last ? null : h(HandArrow)))
           )
         );
       }
@@ -3964,9 +4001,9 @@
           h('p', null, o.text),
           h('div', { className: 'orch-links' },
             o.concerts.url && h('a', { className: 'btn small', href: o.concerts.url, target: '_blank', rel: 'noopener noreferrer' },
-              h('span', { className: 'face' }, o.concerts.label, ' ↗')),
+              h('span', { className: 'face' }, o.concerts.label, h(HandArrow, { dir: 'out' }))),
             o.links.map(function (l, i) {
-              return h('a', { key: i, className: 'orch-link', href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.label, ' ↗');
+              return h('a', { key: i, className: 'orch-link', href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.label, h(HandArrow, { dir: 'out' }));
             })),
           !o.concerts.url && o.concerts.note && h('p', { className: 'orch-note' }, o.concerts.note));
       }
